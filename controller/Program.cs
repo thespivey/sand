@@ -27,7 +27,7 @@ public static class Program
         var command = new Command("find");
         command.SetHandler(async () =>
         {
-            Discovery discovery = new();
+            var discovery = BluetoothDeviceFactory.CreateDiscovery();
             var deviceId = await discovery.WaitForDeviceAsync();
             Console.WriteLine($"Found device: {deviceId}");
         });
@@ -43,7 +43,7 @@ public static class Program
         command.AddArgument(brightness);
         command.SetHandler(async (deviceId, brightness) =>
         {
-            Device device = new();
+            var device = BluetoothDeviceFactory.CreateDevice();
             LightOperation operation = new(device, brightness);
 
             device.ConnectionStatusChanged += status => Console.WriteLine($"Bluetooth {status}");
@@ -65,7 +65,7 @@ public static class Program
         {
             var pattern = await PatternLoader.LoadThr(file);
 
-            Device device = new();
+            var device = BluetoothDeviceFactory.CreateDevice();
             PatternOperation operation = new(device, pattern);
 
             device.ConnectionStatusChanged += status => Console.WriteLine($"Bluetooth {status}");

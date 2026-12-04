@@ -3,7 +3,6 @@ using Sand.Protocol;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Windows.Storage.Streams;
 
 namespace Sand.Controller
 {
@@ -11,10 +10,10 @@ namespace Sand.Controller
     {
         private readonly CancellationTokenSource _cancel = new();
         private readonly Dispatcher _dispatcher = new();
-        private readonly Device _device;
+        private readonly IBluetoothDevice _device;
         private Func<MessageFromDevice, Task>? _messageHandler;
 
-        public OperationBase(Device device)
+        public OperationBase(IBluetoothDevice device)
         {
             _device = device;
             _device.MessageReceived += Device_MessageReceived;
@@ -68,7 +67,7 @@ namespace Sand.Controller
             _cancel.Cancel();
         }
 
-        private void Device_MessageReceived(IBuffer buffer)
+        private void Device_MessageReceived(byte[] buffer)
         {
             _dispatcher.Post(async () =>
             {

@@ -1,16 +1,15 @@
-﻿using System;
-using System.Diagnostics;
+#if SAND_WINDOWS
+using System;
 using System.Runtime.InteropServices.WindowsRuntime;
-using System.Runtime.Intrinsics.Arm;
 using System.Threading.Tasks;
 using Windows.Devices.Bluetooth;
 using Windows.Devices.Bluetooth.GenericAttributeProfile;
-using Windows.Media.Playback;
 using Windows.Storage.Streams;
 
-namespace Sand.Bluetooth;
+namespace Sand.Bluetooth.Windows;
 
-internal class Device
+// Windows implementation of IBluetoothDevice, backed by the WinRT Bluetooth LE APIs.
+internal class WindowsBluetoothDevice : IBluetoothDevice
 {
     private static readonly Guid ServiceId = new Guid("0000ffe0-0000-1000-8000-00805f9b34fb");
     private static readonly Guid ReadCharacteristicId = new Guid("0000ffe4-0000-1000-8000-00805f9b34fb");
@@ -22,13 +21,13 @@ internal class Device
     private GattCharacteristic? _writeCharacteristic;
 
     public event Action<BluetoothConnectionStatus>? ConnectionStatusChanged;
-    public event Action<IBuffer>? MessageReceived;
+    public event Action<byte[]>? MessageReceived;
 
     public async Task ConnectAsync(string id)
     {
         _device = await BluetoothLEDevice.FromIdAsync(id);
-        _device.ConnectionStatusChanged += (_, _) => ConnectionStatusChanged?.Invoke(_device.ConnectionStatus);
-        
+        _device.ConnectionStatusChanged += (_, _) => ConnectionStatusChanged?.Invoke(Convert(_device.ConnectionStatus));
+
         GattDeviceServicesResult serviceResult;
         do
         {
@@ -48,21 +47,30 @@ internal class Device
         GattCharacteristicsResult result;
         do
         {
-            result = await _service.GetCharacteristicsForUuidAsync(id, BluetoothCacheMode.Uncached);
+            result = await _service!.GetCharacteristicsForUuidAsync(id, BluetoothCacheMode.Uncached);
         } while (result.Characteristics.Count == 0);
         return result.Characteristics[0];
     }
 
     private void ReadCharacteristic_ValueChanged(GattCharacteristic sender, GattValueChangedEventArgs args)
     {
-        MessageReceived?.Invoke(args.CharacteristicValue);
+        MessageReceived?.Invoke(args.CharacteristicValue.ToArray());
     }
-    public async Task SendMessageAsync(IBuffer message)
+
+    public async Task SendMessageAsync(byte[] message)
     {
-        var status = await _writeCharacteristic.WriteValueAsync(message, GattWriteOption.WriteWithResponse);
+        var status = await _writeCharacteristic!.WriteValueAsync(message.AsBuffer(), GattWriteOption.WriteWithResponse);
         if (status != GattCommunicationStatus.Success)
         {
             throw new Exception($"Write error {status}");
         }
     }
+
+    private static BluetoothConnectionStatus Convert(global::Windows.Devices.Bluetooth.BluetoothConnectionStatus status)
+    {
+        return status == global::Windows.Devices.Bluetooth.BluetoothConnectionStatus.Connected
+            ? BluetoothConnectionStatus.Connected
+            : BluetoothConnectionStatus.Disconnected;
+    }
 }
+#endif

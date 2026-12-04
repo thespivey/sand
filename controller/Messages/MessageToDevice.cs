@@ -1,6 +1,5 @@
 ﻿using Sand.Protocol.Serialization;
 using Sand.Model;
-using Windows.Storage.Streams;
 using System.Collections.Generic;
 using System;
 
@@ -21,7 +20,7 @@ internal abstract class MessageToDevice
 
     protected virtual void Write(Writer writer) { }
 
-    public IBuffer Serialize()
+    public byte[] Serialize()
     {
         Writer writer = new();
         Write(writer);

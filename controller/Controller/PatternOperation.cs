@@ -15,7 +15,7 @@ namespace Sand.Controller
         private uint _numPages;
         private DateTime _timeout;
 
-        public PatternOperation(Device device, Pattern pattern)
+        public PatternOperation(IBluetoothDevice device, Pattern pattern)
             : base(device)
         {
             _pattern = pattern;

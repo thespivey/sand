@@ -1,6 +1,5 @@
 ﻿using System;
-using System.Runtime.InteropServices.WindowsRuntime;
-using Windows.Storage.Streams;
+using System.Collections.Generic;
 
 namespace Sand.Protocol.Serialization;
 
@@ -10,7 +9,7 @@ internal class Frame
     private const byte AckBit = 0x80;
     private const byte TopicMask = 0x7F;
 
-    public Frame(Topic topic, Verb verb, bool ack, IBuffer data)
+    public Frame(Topic topic, Verb verb, bool ack, byte[] data)
     {
         Topic = topic;
         Verb = verb;
@@ -21,35 +20,35 @@ internal class Frame
     public Topic Topic { get; }
     public Verb Verb { get; }
     public bool Ack { get; }
-    public IBuffer Data { get; }
+    public byte[] Data { get; }
 
-    public static Frame Parse(IBuffer buffer)
+    public static Frame Parse(byte[] buffer)
     {
-        var msg = DataReader.FromBuffer(buffer);
+        int position = 0;
 
-        var magic = msg.ReadByte();
+        var magic = buffer[position++];
         if (magic != Magic)
         {
-            throw new Exception("Invalid message: magic value = {magic}");
+            throw new Exception($"Invalid message: magic value = {magic}");
         }
 
-        _ = msg.ReadByte(); // Unused and sometimes incorrect length
+        _ = buffer[position++]; // Unused and sometimes incorrect length
 
-        var ackAndTopic = msg.ReadByte();
+        var ackAndTopic = buffer[position++];
         bool ack = (ackAndTopic & AckBit) == AckBit;
         Topic topic = Topic.LookupTopic((byte)(ackAndTopic & TopicMask));
-        Verb verb = topic.LookupVerb(msg.ReadByte());
+        Verb verb = topic.LookupVerb(buffer[position++]);
 
-        var data = msg.ReadBuffer(msg.UnconsumedBufferLength - 1);
-
+        var dataLength = buffer.Length - position - 1; // the final byte is the checksum
+        var data = new byte[dataLength];
+        Array.Copy(buffer, position, data, 0, dataLength);
 
         uint checksum = 0;
-        var checksumReader = DataReader.FromBuffer(buffer);
-        while (checksumReader.UnconsumedBufferLength > 1)
+        for (int i = 0; i < buffer.Length - 1; i++)
         {
-            checksum += checksumReader.ReadByte();
+            checksum += buffer[i];
         }
-        byte expectedChecksum = checksumReader.ReadByte();
+        byte expectedChecksum = buffer[buffer.Length - 1];
         if ((byte)checksum != expectedChecksum)
         {
             throw new Exception($"Invalid checksum. Actual={checksum} Expected={expectedChecksum}");
@@ -58,8 +57,10 @@ internal class Frame
         return new Frame(topic, verb, ack, data);
     }
 
-    public IBuffer Serialize()
+    public byte[] Serialize()
     {
+        var message = new List<byte>();
+
         // Calculate the message size
         var messageSize = Data.Length + 4; /* magic, length, topic, checksum */
         if (Verb != Verb.None)
@@ -68,28 +69,24 @@ internal class Frame
         }
 
         // Write the message
-        DataWriter messageWriter = new();
-        messageWriter.WriteByte(Magic);
-        messageWriter.WriteByte((byte)messageSize);
-        messageWriter.WriteByte((byte)(Topic.Value | (Ack ? AckBit : 0)));
+        message.Add(Magic);
+        message.Add((byte)messageSize);
+        message.Add((byte)(Topic.Value | (Ack ? AckBit : 0)));
         if (Verb != Verb.None)
         {
-            messageWriter.WriteByte(Verb.Value);
+            message.Add(Verb.Value);
         }
-        messageWriter.WriteBuffer(Data);
+        message.AddRange(Data);
 
         // Calculate the message checksum
-        var message = messageWriter.DetachBuffer();
         uint checksum = 0;
-        foreach (byte b in message.ToArray())
+        foreach (byte b in message)
         {
             checksum += b;
         }
 
-        // Write the message with the checksum
-        DataWriter checksumWriter = new();
-        checksumWriter.WriteBuffer(message);
-        checksumWriter.WriteByte((byte)checksum);
-        return checksumWriter.DetachBuffer();
+        // Append the checksum
+        message.Add((byte)checksum);
+        return message.ToArray();
     }
 }

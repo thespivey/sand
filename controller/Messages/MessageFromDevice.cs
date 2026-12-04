@@ -1,14 +1,12 @@
-﻿using System.Runtime.InteropServices.WindowsRuntime;
-using Sand.Protocol.Serialization;
+﻿using Sand.Protocol.Serialization;
 using Sand.Model;
-using Windows.Storage.Streams;
 using System;
 
 namespace Sand.Protocol;
 
 internal abstract class MessageFromDevice
 {
-    public static MessageFromDevice Parse(IBuffer buffer)
+    public static MessageFromDevice Parse(byte[] buffer)
     {
         var frame = Frame.Parse(buffer);
         var data = new Reader(frame.Data);
@@ -44,7 +42,7 @@ internal abstract class MessageFromDevice
 
 internal class UnknownMessage : MessageFromDevice
 {
-    private readonly IBuffer _data;
+    private readonly byte[] _data;
 
     public UnknownMessage(Topic topic, Verb verb, Reader data)
     {
@@ -58,7 +56,7 @@ internal class UnknownMessage : MessageFromDevice
 
     public override string ToString()
     {
-        return $"{Topic.Name} {Verb.Name} {string.Join(" ", _data.ToArray())}";
+        return $"{Topic.Name} {Verb.Name} {string.Join(" ", _data)}";
     }
 }
 

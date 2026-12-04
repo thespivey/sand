@@ -1,29 +1,39 @@
 ﻿using Sand.Model;
-using Windows.Storage.Streams;
+using System;
 
 namespace Sand.Protocol.Serialization;
 
+// A small, platform-agnostic binary reader over a plain byte array. This replaces the
+// previous implementation built on Windows.Storage.Streams.DataReader so the message
+// protocol has no dependency on WinRT types and can be shared by every platform-specific
+// Bluetooth implementation.
 internal class Reader
 {
-    private DataReader _reader;
+    private readonly byte[] _data;
+    private int _position;
 
-    public Reader(IBuffer data)
+    public Reader(byte[] data)
     {
-        _reader = DataReader.FromBuffer(data);
-        _reader.ByteOrder = ByteOrder.LittleEndian;
+        _data = data;
+        _position = 0;
     }
 
-    public void Read(out bool value) => value = _reader.ReadBoolean();
+    public void Read(out bool value) => value = ReadByteCore() != 0;
 
-    public void Read(out byte value) => value = _reader.ReadByte();
+    public void Read(out byte value) => value = ReadByteCore();
 
-    public void Read(out ushort value) => value = _reader.ReadUInt16();
+    public void Read(out ushort value)
+    {
+        byte low = ReadByteCore();
+        byte high = ReadByteCore();
+        value = (ushort)(low | (high << 8));
+    }
 
     public void Read(out Color value)
     {
-        value.r = _reader.ReadByte();
-        value.g = _reader.ReadByte();
-        value.b = _reader.ReadByte();
+        value.r = ReadByteCore();
+        value.g = ReadByteCore();
+        value.b = ReadByteCore();
     }
 
     public void Read(out string value)
@@ -31,7 +41,7 @@ internal class Reader
         value = "";
         while (true)
         {
-            var b = _reader.ReadByte();
+            var b = ReadByteCore();
             if (b == 0)
             {
                 return;
@@ -41,5 +51,21 @@ internal class Reader
         }
     }
 
-    public IBuffer DetachBuffer() => _reader.DetachBuffer();
+    public byte[] DetachBuffer()
+    {
+        var remaining = new byte[_data.Length - _position];
+        Array.Copy(_data, _position, remaining, 0, remaining.Length);
+        _position = _data.Length;
+        return remaining;
+    }
+
+    private byte ReadByteCore()
+    {
+        if (_position >= _data.Length)
+        {
+            throw new InvalidOperationException("Attempted to read past the end of the buffer.");
+        }
+
+        return _data[_position++];
+    }
 }
