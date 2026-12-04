@@ -20,11 +20,11 @@
 
   <ItemGroup>
     <!--
-      Reference only the net10.0 (cross-platform) build of Sand so tests don't pull in
-      WinRT or Linux.Bluetooth Bluetooth implementations; the abstraction/protocol
-      layer under test is identical across TFMs.
+      Reference only the net10.0 (cross-platform) build of Sand.Core so tests don't
+      pull in WinRT or Linux.Bluetooth Bluetooth implementations; the
+      abstraction/protocol layer under test is identical across TFMs.
     -->
-    <ProjectReference Include="..\Sand.csproj" SetTargetFramework="TargetFramework=net10.0" />
+    <ProjectReference Include="..\Sand.Core\Sand.Core.csproj" SetTargetFramework="TargetFramework=net10.0" />
   </ItemGroup>
 
 </Project>

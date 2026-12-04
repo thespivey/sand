@@ -1,13 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <RootNamespace>Sand</RootNamespace>
     <!--
-      net10.0 is the current .NET LTS release and is cross-platform (used on Linux).
-      The Windows-flavored TFM is kept alongside it so the app can still use the
-      WinRT Bluetooth LE APIs (Windows.Devices.Bluetooth) when running on Windows.
+      net10.0 is the current .NET LTS release and is cross-platform (used on Linux
+      and, eventually, on a Raspberry Pi running Linux ARM). The Windows-flavored TFM
+      is kept alongside it so the library can still use the WinRT Bluetooth LE APIs
+      (Windows.Devices.Bluetooth) when running on Windows.
     -->
     <TargetFrameworks>net10.0-windows10.0.19041.0;net10.0</TargetFrameworks>
   </PropertyGroup>
@@ -26,26 +27,13 @@
     <DefineConstants>$(DefineConstants);SAND_WINDOWS</DefineConstants>
   </PropertyGroup>
 
-  <ItemGroup>
-    <!--
-      Sand.Tests lives in a subdirectory of this project; exclude its files from the
-      default SDK glob so they aren't also compiled into Sand.csproj itself.
-    -->
-    <Compile Remove="Sand.Tests\**" />
-    <EmbeddedResource Remove="Sand.Tests\**" />
-    <None Remove="Sand.Tests\**" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
-  </ItemGroup>
-
   <!-- BlueZ/D-Bus based Bluetooth LE support, used only by the cross-platform (Linux) build. -->
   <ItemGroup Condition="!$(TargetFramework.Contains('-windows'))">
     <PackageReference Include="Linux.Bluetooth" Version="5.67.1" />
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Lets Sand.Tests exercise internal wire-protocol/dispatcher types directly. -->
     <InternalsVisibleTo Include="Sand.Tests" />
   </ItemGroup>
 

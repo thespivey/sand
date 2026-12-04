@@ -6,7 +6,7 @@ namespace Sand.Bluetooth;
 // The Windows-flavored TFM always uses the WinRT implementation (it's the only one
 // compiled in); the cross-platform TFM uses the BlueZ/D-Bus implementation on Linux
 // and throws on any other OS, since no implementation is available there.
-internal static class BluetoothDeviceFactory
+public static class BluetoothDeviceFactory
 {
     public static IBluetoothDevice CreateDevice()
     {

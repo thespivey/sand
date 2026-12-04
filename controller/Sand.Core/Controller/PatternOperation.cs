@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Sand.Controller
 {
-    internal class PatternOperation : OperationBase
+    public class PatternOperation : OperationBase
     {
         private const int PointsPerPage = 40;
 

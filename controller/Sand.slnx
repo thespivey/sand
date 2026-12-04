@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Sand.Cli/Sand.Cli.csproj" />
+  <Project Path="Sand.Core/Sand.Core.csproj" />
+  <Project Path="Sand.Tests/Sand.Tests.csproj" />
+</Solution>

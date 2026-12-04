@@ -3,7 +3,7 @@
 namespace Sand.Bluetooth;
 
 // Abstraction over Bluetooth LE device discovery/advertisement scanning.
-internal interface IBluetoothDiscovery
+public interface IBluetoothDiscovery
 {
     Task<string> WaitForDeviceAsync();
 }

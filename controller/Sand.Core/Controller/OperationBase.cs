@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Sand.Controller
 {
-    internal abstract class OperationBase
+    public abstract class OperationBase
     {
         private readonly CancellationTokenSource _cancel = new();
         private readonly Dispatcher _dispatcher = new();
@@ -24,7 +24,7 @@ namespace Sand.Controller
             await _dispatcher.RunAsync(_cancel.Token);
         }
 
-        protected virtual async Task HandleMessageAsync(MessageFromDevice message)
+        private protected virtual async Task HandleMessageAsync(MessageFromDevice message)
         {
             if (message is WaitForConnectionData)
             {
@@ -42,7 +42,7 @@ namespace Sand.Controller
             }
         }
 
-        protected void SetMessageHandler(Action<MessageFromDevice> handler)
+        private protected void SetMessageHandler(Action<MessageFromDevice> handler)
         {
             _messageHandler = message =>
             {
@@ -51,17 +51,17 @@ namespace Sand.Controller
             };
         }
 
-        protected void SetMessageHandler(Func<MessageFromDevice, Task> handler)
+        private protected void SetMessageHandler(Func<MessageFromDevice, Task> handler)
         {
             _messageHandler = handler;
         }
 
-        protected async Task SendMessageAsync(MessageToDevice message)
+        private protected async Task SendMessageAsync(MessageToDevice message)
         {
             await _device.SendMessageAsync(message.Serialize());
         }
 
-        protected void Exit()
+        private protected void Exit()
         {
             _messageHandler = null;
             _cancel.Cancel();
