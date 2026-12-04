@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Sand.Controller
 {
-    internal class LightOperation : OperationBase
+    public class LightOperation : OperationBase
     {
         private readonly float _brightness;
         public LightOperation(IBluetoothDevice device, float brightness)

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Sand
 {
-    internal class PatternLoader
+    public class PatternLoader
     {
         public static async Task<Pattern> LoadThr(FileInfo file)
         {

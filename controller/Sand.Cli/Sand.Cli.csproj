@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Sand</RootNamespace>
+    <!--
+      Mirrors Sand.Core's TargetFrameworks so that building/running for a given TFM
+      picks up the matching (Windows WinRT vs. Linux BlueZ) Bluetooth implementation.
+    -->
+    <TargetFrameworks>net10.0-windows10.0.19041.0;net10.0</TargetFrameworks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sand.Core\Sand.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,6 +1,4 @@
-/bin/
-/obj/
-/.vs/
-/*.user
-Sand.Tests/bin/
-Sand.Tests/obj/
+bin/
+obj/
+.vs/
+*.user

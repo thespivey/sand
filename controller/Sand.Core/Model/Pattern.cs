@@ -2,7 +2,7 @@
 
 namespace Sand.Model;
 
-struct Pattern
+public struct Pattern
 {
     public ushort PatternId;
     public List<Point> Points;
