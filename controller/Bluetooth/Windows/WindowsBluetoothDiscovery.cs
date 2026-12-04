@@ -1,14 +1,16 @@
-﻿using System.Threading.Tasks;
+#if SAND_WINDOWS
+using System.Threading.Tasks;
 using Windows.Devices.Enumeration;
 
-namespace Sand.Bluetooth;
+namespace Sand.Bluetooth.Windows;
 
-internal class Discovery
+// Windows implementation of IBluetoothDiscovery, backed by WinRT device watching.
+internal class WindowsBluetoothDiscovery : IBluetoothDiscovery
 {
-    private TaskCompletionSource<string> _deviceFound = new(); 
+    private TaskCompletionSource<string> _deviceFound = new();
     private DeviceWatcher? _deviceWatcher;
 
-    public Discovery()
+    public WindowsBluetoothDiscovery()
     {
         _deviceWatcher = DeviceInformation.CreateWatcher(
             "(System.Devices.Aep.ProtocolId:=\"{bb7bb05e-5972-42b5-94fc-76eaa7084d49}\")",
@@ -31,3 +33,4 @@ internal class Discovery
         }
     }
 }
+#endif

@@ -9,7 +9,7 @@ namespace Sand.Controller
     internal class LightOperation : OperationBase
     {
         private readonly float _brightness;
-        public LightOperation(Device device, float brightness)
+        public LightOperation(IBluetoothDevice device, float brightness)
             : base(device)
         {
             _brightness = brightness;
